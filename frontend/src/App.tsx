@@ -96,10 +96,22 @@ export default function App() {
         connection_id: target === 'custom' ? connection?.connection_id : null,
         allow_test_schema: target === 'custom' && allowSchema,
       });
-      setSelected(createdExperiment.id);
-      const experimentHistory = await api<Experiment[]>('experiments');
+      // The POST already confirms the run was accepted. Show it immediately;
+      // the background history refresh will replace this queued snapshot.
       historyRevision.current += 1;
-      setRuns(experimentHistory);
+      setSelected(createdExperiment.id);
+      setRuns((previous) =>
+        [
+          {
+            id: createdExperiment.id,
+            created: new Date().toISOString(),
+            state: 'queued',
+            stage: 'Waiting for runner',
+            result: null,
+          },
+          ...previous.filter((run) => run.id !== createdExperiment.id),
+        ].slice(0, 50),
+      );
       setView('Results');
     } catch (e) {
       setError((e as Error).message);
