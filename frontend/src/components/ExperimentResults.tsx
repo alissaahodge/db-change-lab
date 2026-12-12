@@ -60,6 +60,7 @@ export function ExperimentResults({
   }
 
   const result = current?.result;
+  const completedRun = current?.state === 'completed' ? current : undefined;
   return (
     <section className="results">
       <div className="results-header">
@@ -111,11 +112,11 @@ export function ExperimentResults({
             >
               Edit &amp; rerun
             </button>
-            {current.state === 'completed' && (
+            {completedRun && (
               <button
                 type="button"
                 className="workspace-action"
-                onClick={() => downloadExperiment(current)}
+                onClick={() => downloadExperiment(completedRun)}
               >
                 Download run JSON
               </button>
