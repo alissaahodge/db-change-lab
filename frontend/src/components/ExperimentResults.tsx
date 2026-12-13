@@ -4,6 +4,33 @@ import { useState } from 'react';
 import type { Experiment, ExperimentSettings } from '../types';
 import { format } from '../format';
 
+function downloadExperiment(experiment: Experiment) {
+  if (experiment.state !== 'completed' || !experiment.result) return;
+
+  const file = {
+    format_version: 1,
+    exported_at: new Date().toISOString(),
+    experiment: {
+      id: experiment.id,
+      created: experiment.created,
+      state: experiment.state,
+    },
+    result: experiment.result,
+  };
+  const blob = new Blob([JSON.stringify(file, null, 2)], {
+    type: 'application/json',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const safeId = experiment.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+  link.href = url;
+  link.download = `db-change-lab-${safeId}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 type ExperimentResultsProps = {
   current: Experiment | undefined;
   cancelRun: (id: string) => Promise<void>;
@@ -33,6 +60,7 @@ export function ExperimentResults({
   }
 
   const result = current?.result;
+  const completedRun = current?.state === 'completed' ? current : undefined;
   return (
     <section className="results">
       <div className="results-header">
@@ -84,6 +112,15 @@ export function ExperimentResults({
             >
               Edit &amp; rerun
             </button>
+            {completedRun && (
+              <button
+                type="button"
+                className="workspace-action"
+                onClick={() => downloadExperiment(completedRun)}
+              >
+                Download run JSON
+              </button>
+            )}
           </div>
           <nav className="workspace-nav result-nav" aria-label="Result views">
             {(['Overview', 'Execution plan', 'Trials'] as const).map((name) => (

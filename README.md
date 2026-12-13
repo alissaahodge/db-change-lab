@@ -30,7 +30,7 @@ The setup script creates a local database password in an ignored `.env` file. Do
 1. Open **New experiment** and choose a test database and workload. Open **Run settings** to adjust the generated order count, concurrency, operations, trials, or read/write mix.
 2. Click **Run experiment**. The app opens **Results** and follows the run as it progresses. Each trial measures the workload with and without the index. The order alternates between trials.
 3. Compare latency, throughput, index size, and build time in **Overview**. Switch to **Execution plan** for scans, sorts, rows, and shared buffers, or **Trials** for individual measurements.
-4. Open **History** to revisit a saved run. **Edit & rerun** restores its workload and run settings, with the dedicated lab database selected. Review the target before running again.
+4. Open **History** to revisit a saved run. **Edit & rerun** restores its workload and run settings, with the dedicated lab database selected. Review the target before running again. From a completed run, click **Download run JSON** to save its settings, workload definition, measurements, and execution plans. The export is generated in your browser and excludes database connection credentials.
 
 To stop an active experiment, open **Results** and click **Cancel run**. The run shows **Cancelling** while active database work finishes and the runner removes its temporary schema. After cleanup, it shows **Cancelled** in **History**.
 
